@@ -71,7 +71,6 @@ FROM (
       )
     ) AS row_expectations
   FROM event_log('<pipeline-id>')
-  -- FROM event_log('17296b37-7e09-4d42-9b70-a14fa0ab6df3')
   WHERE event_type = 'flow_progress'
     AND details:flow_progress.data_quality.expectations IS NOT NULL
 )
@@ -91,8 +90,7 @@ spark.sql("""
 
 spark.sql("""
   SELECT timestamp, event_type, message
-	-- FROM event_log('<pipeline-id>')
-  FROM event_log('17296b37-7e09-4d42-9b70-a14fa0ab6df3')
+	FROM event_log('<pipeline-id>')
 	ORDER BY timestamp DESC
   LIMIT 5
 """).show()
