@@ -3,20 +3,6 @@
 # [tool.databricks.environment]
 # environment_version = "6"
 # ///
-# MAGIC %md
-# MAGIC # Setup — Chapter 10: Databricks Lakeflow Framework Fundamentals
-# MAGIC
-# MAGIC Helpers used by the companion notebooks of Chapter 10. Run this notebook with `%run "./setup/setup_chapter_10"`.
-# MAGIC
-# MAGIC Generated data (deterministic, seeded):
-# MAGIC - `ip_access_data/` and `ip_access_app/` — JSON deliveries of accesses (same shape as Chapter 9), with a share of invalid IP addresses (`999.999.999.999`) and `unknown` access points
-# MAGIC - `customer_changes/` — JSON change feed of customers (INSERT / UPDATE / DELETE with a change timestamp), including one late, out-of-order change
-# MAGIC
-# MAGIC Table created at the end (only if it does not exist):
-# MAGIC - `workspace.default.tb_products` — the destination table of the Lakeflow Connect demonstration after the UPDATE and the DELETE (History tracking on: `__START_AT` / `__END_AT`), so the queries of that section can be run on the Free Edition
-
-# COMMAND ----------
-
 from pyspark.sql import functions as F
 from datetime import datetime, timezone
 import builtins
@@ -174,7 +160,7 @@ create_volume(CHAPTER_NUMBER)
 
 # COMMAND ----------
 
-# DBTITLE 1,tb_products (result of the Lakeflow Connect demonstration)
+# DBTITLE 1,Cell 1
 # MAGIC %sql 
 # MAGIC CREATE TABLE IF NOT EXISTS workspace.default.tb_products
 # MAGIC AS
