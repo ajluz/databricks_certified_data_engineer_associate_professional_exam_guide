@@ -6,6 +6,7 @@
 from pyspark.sql import functions as F
 from datetime import datetime, timezone
 import builtins
+import zlib
 
 CHAPTER_NUMBER = "10"
 
@@ -61,6 +62,11 @@ def _ip_access_delivery(delivery: int, rows_per_delivery: int, distinct_ips: int
     )
 
 
+def _folder_seed(folder: str, seed: int) -> int:
+    """ip_access_data keeps the seed it is given; any other folder gets a seed of its own, so its accesses are not a copy of ip_access_data."""
+    return seed if folder == "ip_access_data" else seed + zlib.crc32(folder.encode()) % 10_000
+
+
 def _write_ip_access_deliveries(output_path: str, first_delivery: int, deliveries: int, rows_per_delivery: int, distinct_ips: int, resend_rate: float, invalid_ip_rate: float, seed: int):
     base_epoch = int(datetime(2026, 7, 1, tzinfo=timezone.utc).timestamp())
     for delivery in range(first_delivery, first_delivery + deliveries):
@@ -87,7 +93,7 @@ def generate_ip_access_files(
     """Resets the folder and writes `deliveries` JSON files of accesses (one file per delivery, one hour apart)."""
     output_path = f"{volume_path(chapter_number)}/{folder}"
     dbutils.fs.rm(output_path, True)
-    _write_ip_access_deliveries(output_path, 0, deliveries, rows_per_delivery, distinct_ips, resend_rate, invalid_ip_rate, seed)
+    _write_ip_access_deliveries(output_path, 0, deliveries, rows_per_delivery, distinct_ips, resend_rate, invalid_ip_rate, _folder_seed(folder, seed))
     print(f"{deliveries} delivery file(s) written to {output_path}")
 
 
@@ -108,7 +114,7 @@ def deliver_ip_access_files(
     except Exception:
         existing = []
     first_delivery = len(existing)
-    _write_ip_access_deliveries(output_path, first_delivery, deliveries, rows_per_delivery, distinct_ips, resend_rate, invalid_ip_rate, seed)
+    _write_ip_access_deliveries(output_path, first_delivery, deliveries, rows_per_delivery, distinct_ips, resend_rate, invalid_ip_rate, _folder_seed(folder, seed))
     print(f"{deliveries} new delivery file(s) written to {output_path} (deliveries {first_delivery} to {first_delivery + deliveries - 1})")
 
 # COMMAND ----------
