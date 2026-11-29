@@ -1,0 +1,9 @@
+-- CREATE OR REFRESH STREAMING TABLE tb_ip_access_fail (
+-- 	  CONSTRAINT known_access_point 
+-- 	  	EXPECT (access_point != 'unknown') ON VIOLATION FAIL UPDATE
+-- 	)
+-- 	TBLPROPERTIES ("quality" = "silver")
+-- 	AS
+-- 	  SELECT * EXCEPT (is_invalid) 
+-- 	  FROM STREAM(tb_ip_access_validation)
+-- 	  WHERE is_invalid = FALSE;
