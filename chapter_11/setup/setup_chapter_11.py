@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import builtins
 import zlib
 
-CHAPTER_NUMBER = "10"
+CHAPTER_NUMBER = "11"
 
 
 def volume_path(chapter_number: str = CHAPTER_NUMBER) -> str:
@@ -155,8 +155,8 @@ def generate_customer_changes(chapter_number: str = CHAPTER_NUMBER, delivery: in
 
 # COMMAND ----------
 
-def cleanup_chapter_10(chapter_number: str = CHAPTER_NUMBER):
-    """Removes the chapter volume. Delete chapter_10_job and chapter_10_pipeline from the Jobs & Pipelines page first (deleting the pipeline drops its tables)."""
+def cleanup_chapter_11(chapter_number: str = CHAPTER_NUMBER):
+    """Removes the chapter volume. Delete chapter_12_job and chapter_11_pipeline from the Jobs & Pipelines page first (deleting the pipeline drops its tables)."""
     drop_volume(chapter_number)
     print(f"volume workspace.default.chapter_{chapter_number} dropped")
 

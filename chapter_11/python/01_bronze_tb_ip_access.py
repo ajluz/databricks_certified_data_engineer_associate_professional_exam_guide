@@ -11,7 +11,7 @@ def tb_ip_access():
         spark.readStream.format("cloudFiles")
         .option("cloudFiles.format", "json")
         .option("cloudFiles.inferColumnTypes", "true")
-        .load("/Volumes/workspace/default/chapter_10/ip_access_data/")
+        .load("/Volumes/workspace/default/chapter_11/ip_access_data/")
         .select(
             F.current_timestamp().alias("processing_time"),
             F.col("_metadata.file_path").alias("source_file_name"),

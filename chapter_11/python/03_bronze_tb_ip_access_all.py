@@ -35,9 +35,9 @@ def read_ip_access(path: str, origin: str):
 
 @dp.append_flow(target="tb_ip_access_all", name="ip_access_web_flow")
 def ip_access_web_flow():
-    return read_ip_access("/Volumes/workspace/default/chapter_10/ip_access_data/", "WEB")
+    return read_ip_access("/Volumes/workspace/default/chapter_11/ip_access_data/", "WEB")
 
 
 @dp.append_flow(target="tb_ip_access_all", name="ip_access_app_flow")
 def ip_access_app_flow():
-    return read_ip_access("/Volumes/workspace/default/chapter_10/ip_access_app/", "APP")
+    return read_ip_access("/Volumes/workspace/default/chapter_11/ip_access_app/", "APP")

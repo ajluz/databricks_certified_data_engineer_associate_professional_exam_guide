@@ -3,11 +3,11 @@
 # [tool.databricks.environment]
 # environment_version = "6"
 # ///
-# MAGIC %run "./setup/setup_chapter_10"
+# MAGIC %run "./setup/setup_chapter_11"
 
 # COMMAND ----------
 
-generate_ip_access_files(chapter_number="10")
+generate_ip_access_files(chapter_number="11")
 
 # COMMAND ----------
 
@@ -27,7 +27,7 @@ spark.sql("""
 
 # COMMAND ----------
 
-generate_ip_access_files(chapter_number="10", folder="ip_access_app", deliveries=5)
+generate_ip_access_files(chapter_number="11", folder="ip_access_app", deliveries=5)
 
 # COMMAND ----------
 

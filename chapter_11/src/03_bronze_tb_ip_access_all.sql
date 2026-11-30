@@ -18,7 +18,7 @@ CREATE FLOW ip_access_web_flow
 	    access_point,
 	    'WEB' AS origin
 	  FROM STREAM read_files(
-	    "/Volumes/workspace/default/chapter_10/ip_access_data/",
+	    "/Volumes/workspace/default/chapter_11/ip_access_data/",
 	    format => "json"
 	  );
 
@@ -32,6 +32,6 @@ CREATE FLOW ip_access_app_flow
 	    access_point,
 	    'APP' AS origin
 	  FROM STREAM read_files(
-	    "/Volumes/workspace/default/chapter_10/ip_access_app/",
+	    "/Volumes/workspace/default/chapter_11/ip_access_app/",
 	    format => "json"
 	  );
