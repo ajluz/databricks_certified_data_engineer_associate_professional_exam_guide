@@ -130,12 +130,18 @@ spark.sql("""
 
 spark.sql("""
   SELECT *
-  FROM workspace.default.tb_designer_gold_products
-""").display()
+  FROM workspace.default.tb_designer_silver_products
+""").show()
 
 # COMMAND ----------
 
 spark.sql("""
-  SELECT *
-  FROM workspace.default.tb_designer_silver_products
-""").display()
+  SELECT
+    product_name,
+    base_price,
+    valid_from,
+    valid_to,
+    is_current,
+    is_deleted
+  FROM workspace.default.tb_designer_gold_products
+""").show()
