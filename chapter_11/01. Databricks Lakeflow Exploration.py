@@ -27,6 +27,38 @@ spark.sql("""
 
 # COMMAND ----------
 
+df = spark.sql("""
+  DESCRIBE TABLE EXTENDED
+    workspace.default.mv_products_by_level
+""")
+
+df.filter(
+  df["col_name"].isin(
+    "Last Refreshed",
+    "Last Refresh Type",
+    "Latest Refresh Status",
+    "Latest Refresh",
+    "Refresh Schedule",
+    "Refresh Policy")
+).select("col_name", "data_type").show()
+
+# COMMAND ----------
+
+spark.sql("REFRESH MATERIALIZED VIEW workspace.default.mv_products_by_level")
+
+spark.sql("""
+  ALTER MATERIALIZED VIEW workspace.default.mv_products_by_level
+    ALTER TRIGGER ON UPDATE
+""")
+
+# COMMAND ----------
+
+spark.sql("""
+  DROP MATERIALIZED VIEW workspace.default.mv_products_by_level
+""")
+
+# COMMAND ----------
+
 generate_ip_access_files(chapter_number="11", folder="ip_access_app", deliveries=5)
 
 # COMMAND ----------
@@ -55,7 +87,6 @@ spark.sql("""
 
 # COMMAND ----------
 
-# DBTITLE 1,Untitled
 spark.sql("""
 SELECT
   regexp_extract(row_expectations.dataset, '\\.([^\\.]+)$', 1) AS dataset,
@@ -94,3 +125,17 @@ spark.sql("""
 	ORDER BY timestamp DESC
   LIMIT 5
 """).show()
+
+# COMMAND ----------
+
+spark.sql("""
+  SELECT *
+  FROM workspace.default.tb_designer_gold_products
+""").display()
+
+# COMMAND ----------
+
+spark.sql("""
+  SELECT *
+  FROM workspace.default.tb_designer_silver_products
+""").display()
