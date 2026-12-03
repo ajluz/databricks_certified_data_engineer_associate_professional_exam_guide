@@ -13,6 +13,7 @@ def vw_ip_access_typed():
 
 @dp.materialized_view(
     name="mv_access_by_point",
+    refresh_policy="incremental",
     table_properties={"quality": "gold"},
 )
 def mv_access_by_point():
