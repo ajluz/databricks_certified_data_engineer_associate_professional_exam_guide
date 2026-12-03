@@ -87,7 +87,6 @@ spark.sql("""
 
 # COMMAND ----------
 
-# DBTITLE 1,Untitled
 spark.sql("""
 SELECT
   regexp_extract(row_expectations.dataset, '\\.([^\\.]+)$', 1) AS dataset,
@@ -126,3 +125,17 @@ spark.sql("""
 	ORDER BY timestamp DESC
   LIMIT 5
 """).show()
+
+# COMMAND ----------
+
+spark.sql("""
+  SELECT *
+  FROM workspace.default.tb_designer_gold_products
+""").display()
+
+# COMMAND ----------
+
+spark.sql("""
+  SELECT *
+  FROM workspace.default.tb_designer_silver_products
+""").display()
