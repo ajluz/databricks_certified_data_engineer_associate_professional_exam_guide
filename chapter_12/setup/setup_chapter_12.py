@@ -3,7 +3,7 @@
 # [tool.databricks.environment]
 # environment_version = "6"
 # ///
-# MAGIC %run "../chapter_11/setup/setup_chapter_11"
+# MAGIC %run "../../chapter_11/setup/setup_chapter_11"
 
 # COMMAND ----------
 
