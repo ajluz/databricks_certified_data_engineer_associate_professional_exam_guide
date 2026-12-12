@@ -1,0 +1,56 @@
+# chapter_12_job_for_each — the clone of chapter_12_job used in "For each" (Chapter 12).
+# setup -> run_pipeline -> check_results
+#                       -> count_rows (For each) -> count_rows_iteration, once per table
+# count_rows_iteration runs the notebook chapter_12/notebooks/count_rows, receiving the table in table_name.
+resources:
+  jobs:
+    chapter_12_job_for_each:
+      name: chapter_12_job_for_each
+      git_source:
+        git_url: https://github.com/ajluz/databricks_certified_data_engineer_associate_professional_exam_guide.git
+        git_provider: gitHub
+        git_branch: main
+      environments:
+        - environment_key: Default
+          spec:
+            environment_version: "6"
+      tasks:
+        - task_key: setup
+          environment_key: Default
+          notebook_task:
+            notebook_path: chapter_12/setup/setup_chapter_12
+            source: GIT
+
+        - task_key: run_pipeline
+          depends_on:
+            - task_key: setup
+          pipeline_task:
+            pipeline_id: ${var.chapter_11_pipeline_id}
+
+        - task_key: check_results
+          depends_on:
+            - task_key: run_pipeline
+          sql_task:
+            file:
+              path: chapter_12/queries/access_by_point.sql
+              source: GIT
+            warehouse_id: ${var.warehouse_id}
+
+        - task_key: count_rows
+          depends_on:
+            - task_key: run_pipeline
+          for_each_task:
+            inputs: '["tb_ip_access", "tb_ip_access_clean", "mv_access_by_point"]'
+            concurrency: 3
+            task:
+              task_key: count_rows_iteration
+              environment_key: Default
+              notebook_task:
+                notebook_path: chapter_12/notebooks/count_rows
+                source: GIT
+                base_parameters:
+                  table_name: "{{input}}"
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
