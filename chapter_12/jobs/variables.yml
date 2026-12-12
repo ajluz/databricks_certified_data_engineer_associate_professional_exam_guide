@@ -1,0 +1,11 @@
+# Variables shared by the two jobs of Chapter 12.
+# Lookups find the IDs by name in your own workspace, so no workspace-specific ID is written in the job files.
+variables:
+  chapter_11_pipeline_id:
+    description: ID of chapter_11_pipeline, the pipeline created in Chapter 11.
+    lookup:
+      pipeline: chapter_11_pipeline
+  warehouse_id:
+    description: ID of the SQL warehouse that runs the check_results query.
+    lookup:
+      warehouse: Serverless Starter Warehouse
