@@ -351,7 +351,7 @@ def create_environment():
 
 def cleanup_chapter_13():
     """Drops the three schemas of the case, with their tables and the landing volume.
-    Delete academy_pipeline from the Jobs & Pipelines page first (deleting the pipeline drops the tables it maintains)."""
+    Delete academy_pipeline from the Jobs & Pipelines page first: deleting the pipeline does not drop the tables it maintains, and DROP SCHEMA ... CASCADE removes them."""
     for schema in ["gold", "silver", "bronze"]:
         spark.sql(f"DROP SCHEMA IF EXISTS workspace.{schema} CASCADE")
         print(f"schema workspace.{schema} dropped")

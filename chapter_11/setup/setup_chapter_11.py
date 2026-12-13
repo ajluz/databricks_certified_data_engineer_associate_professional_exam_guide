@@ -155,8 +155,45 @@ def generate_customer_changes(chapter_number: str = CHAPTER_NUMBER, delivery: in
 
 # COMMAND ----------
 
+# Every object of Chapter 11 that can be published to Unity Catalog: the tables, streaming tables and
+# materialized views of the pipelines, of Lakeflow Designer and of the exploration notebook.
+# Temporary views (vw_*) and flows (*_flow) exist only inside the pipeline definition, so they are never
+# in the catalog; the vw_* names are listed anyway, in case one of them was created as a view outside the pipeline.
+CHAPTER_11_OBJECTS = [
+    "tb_products",
+    "tb_ip_access", "tb_ip_access_all", "tb_ip_access_validation",
+    "tb_ip_access_clean", "tb_ip_access_fail", "tb_ip_access_quarantine",
+    "mv_access_by_point", "mv_ip_access_valid", "mv_ip_access_invalid",
+    "tb_silver_products", "tb_gold_products", "mv_products_by_level",
+    "tb_designer_silver_products", "tb_designer_gold_products",
+    "vw_ip_access_typed", "vw_ip_access_valid", "vw_ip_access_invalid", "vw_gold_products_members",
+]
+
+# Materialized views and views first, since they read from the tables; streaming tables and tables use DROP TABLE.
+_DROP_ORDER = {"MATERIALIZED_VIEW": 0, "VIEW": 1, "STREAMING_TABLE": 2}
+_DROP_STATEMENT = {"MATERIALIZED_VIEW": "DROP MATERIALIZED VIEW", "VIEW": "DROP VIEW"}
+
+
+def drop_chapter_objects(names: list, catalog: str = "workspace", schema: str = "default"):
+    """Drops each object of `names` that exists in catalog.schema, with the statement of its type."""
+    names_in = ", ".join(f"'{n}'" for n in names)
+    objects = spark.sql(f"""
+        SELECT table_name, table_type
+        FROM {catalog}.information_schema.tables
+        WHERE table_schema = '{schema}' AND table_name IN ({names_in})
+    """).collect()
+    for obj in sorted(objects, key=lambda o: _DROP_ORDER.get(o.table_type, 3)):
+        statement = _DROP_STATEMENT.get(obj.table_type, "DROP TABLE")
+        spark.sql(f"{statement} IF EXISTS {catalog}.{schema}.{obj.table_name}")
+        print(f"{obj.table_type.lower()} {catalog}.{schema}.{obj.table_name} dropped")
+    if not objects:
+        print(f"no object of the chapter found in {catalog}.{schema}")
+
+
 def cleanup_chapter_11(chapter_number: str = CHAPTER_NUMBER):
-    """Removes the chapter volume. Delete chapter_12_job and chapter_11_pipeline from the Jobs & Pipelines page first (deleting the pipeline drops its tables)."""
+    """Drops the tables, streaming tables, materialized views and views of Chapter 11, and the chapter volume.
+    Delete the jobs of Chapter 12 and chapter_11_pipeline from the Jobs & Pipelines page first: deleting a pipeline does not drop the tables it maintains."""
+    drop_chapter_objects(CHAPTER_11_OBJECTS)
     drop_volume(chapter_number)
     print(f"volume workspace.default.chapter_{chapter_number} dropped")
 
