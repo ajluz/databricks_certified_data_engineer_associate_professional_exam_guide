@@ -164,6 +164,7 @@ CHAPTER_11_OBJECTS = [
     "tb_ip_access_clean", "tb_ip_access_fail", "tb_ip_access_quarantine",
     "mv_access_by_point", "mv_ip_access_valid", "mv_ip_access_invalid",
     "tb_silver_products", "tb_gold_products", "mv_products_by_level",
+    "tb_gold_products_snapshot_scd1", "tb_gold_products_snapshot_scd2",
     "tb_designer_silver_products", "tb_designer_gold_products",
     "vw_ip_access_typed", "vw_ip_access_valid", "vw_ip_access_invalid", "vw_gold_products_members",
 ]
@@ -196,6 +197,7 @@ CHAPTER_11_FLOWS = [
     "tb_silver_products_flow", "tb_gold_products_flow", "tb_gold_products_members_flow",
     "tb_ip_access", "tb_ip_access_validation", "tb_ip_access_clean",
     "tb_ip_access_fail", "tb_ip_access_quarantine",
+    "tb_gold_products_snapshot_scd1", "tb_gold_products_snapshot_scd2",
 ]
 
 
