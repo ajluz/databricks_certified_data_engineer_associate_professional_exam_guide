@@ -50,7 +50,7 @@ generate_api_data(number_rows=3876831, run_as_batch=True)
 # MAGIC %sql
 # MAGIC SELECT * FROM workspace.bronze.api_data
 # MAGIC WHERE payload.product_info.product_name = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
-# MAGIC   OR payload.payment_info.amount = '0.00'
+# MAGIC   OR payload.payment_info.amount = 0
 # MAGIC   OR payload.payment_info.payment_method = '-----';
 
 # COMMAND ----------
@@ -61,18 +61,18 @@ generate_api_data(number_rows=3876831, run_as_batch=True)
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC SELECT * FROM workspace.silver.quarantine_tb;
+# MAGIC SELECT * FROM workspace.silver.tb_quarantine;
 
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC SELECT * FROM workspace.silver.access_tb;
+# MAGIC SELECT * FROM workspace.silver.tb_access;
 
 # COMMAND ----------
 
 # MAGIC %sql
 # MAGIC SELECT source, COUNT(*) AS qty_users
-# MAGIC FROM workspace.silver.user_tb
+# MAGIC FROM workspace.silver.tb_user
 # MAGIC GROUP BY source;
 
 # COMMAND ----------
@@ -82,23 +82,23 @@ generate_api_data(number_rows=3876831, run_as_batch=True)
 # MAGIC   source,
 # MAGIC   COUNT(*) AS qty_sales,
 # MAGIC   SUM(amount_paid) AS total_amount_paid
-# MAGIC FROM workspace.silver.sales_tb
+# MAGIC FROM workspace.silver.tb_sales
 # MAGIC GROUP BY source;
 
 # COMMAND ----------
 
 display(spark.sql("SELECT * FROM workspace.bronze.course_data"))
-display(spark.sql("SELECT * FROM workspace.silver.course_tb"))
+display(spark.sql("SELECT * FROM workspace.silver.tb_course"))
 
 # COMMAND ----------
 
-# Delivers the update of the price of the first course. Run academy_pipeline afterwards.
+# Delivers the price update of Building a Data Lakehouse with SQL and SDP (99.90 -> 79.90). Run academy_pipeline afterwards.
 generate_database_data(type_of_data="update row")
 
 # COMMAND ----------
 
 display(spark.sql("SELECT * FROM workspace.bronze.course_data"))
-display(spark.sql("SELECT * FROM workspace.silver.course_tb"))
+display(spark.sql("SELECT * FROM workspace.silver.tb_course"))
 
 # COMMAND ----------
 
@@ -108,18 +108,18 @@ display(spark.sql("SELECT * FROM workspace.silver.course_tb"))
 # COMMAND ----------
 
 display(spark.sql("SELECT * FROM workspace.bronze.course_data"))
-display(spark.sql("SELECT * FROM workspace.silver.course_tb"))
+display(spark.sql("SELECT * FROM workspace.silver.tb_course"))
 display(spark.sql("SELECT * FROM workspace.gold.dim_course"))
 
 # COMMAND ----------
 
-# Delivers the delete of the first course. Run academy_pipeline afterwards.
+# Delivers the deletion of Book Club - Delta Lake the Definitive Guide. Run academy_pipeline afterwards.
 generate_database_data(type_of_data="delete row")
 
 # COMMAND ----------
 
 display(spark.sql("SELECT * FROM workspace.bronze.course_data"))
-display(spark.sql("SELECT * FROM workspace.silver.course_tb"))
+display(spark.sql("SELECT * FROM workspace.silver.tb_course"))
 display(spark.sql("SELECT * FROM workspace.gold.dim_course"))
 
 # COMMAND ----------
@@ -130,7 +130,7 @@ display(spark.sql("SELECT * FROM workspace.gold.dim_course"))
 # MAGIC   SUM(f.amount_paid) AS total_amount_paid,
 # MAGIC   SUM(f.discount_amount) AS total_discount
 # MAGIC FROM workspace.gold.fact_sales AS f
-# MAGIC JOIN workspace.gold.dim_codes AS c ON f.codes_uuid = c.codes_uuid
+# MAGIC JOIN workspace.gold.dim_codes AS c ON f.sk_codes = c.sk_codes
 # MAGIC JOIN workspace.gold.dim_date AS d ON f.sk_date = d.sk_date
 # MAGIC WHERE d.year = 2024
 # MAGIC   AND d.month_name = 'June'
@@ -145,7 +145,7 @@ display(spark.sql("SELECT * FROM workspace.gold.dim_course"))
 # MAGIC   SUM(qty_user) AS qty_user,
 # MAGIC   SUM(qty_sold) AS qty_sold,
 # MAGIC   CAST(SUM(qty_sold) / SUM(qty_access) * 100 AS INT) AS sales_percentage
-# MAGIC FROM workspace.gold.access_obt
+# MAGIC FROM workspace.gold.obt_access
 # MAGIC WHERE access_location = 'Desktop'
 # MAGIC   AND month_name = 'June'
 # MAGIC   AND year = 2024
