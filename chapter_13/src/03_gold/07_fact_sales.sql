@@ -3,22 +3,22 @@
 -- Streaming table over STREAM(silver.tb_sales), which only receives inserts (append flows): each
 -- sale is processed only once. The dimensions and tb_access are read without STREAM
 -- (stream-static joins), with the stream on the left.
--- Dimension keys:
+-- The four dimensions use inner join (Kimball): a fact row always points to an existing
+-- dimension row, and each dimension covers every sale:
 --   sk_date: dim_date.full_date = day of sale_date. dim_date is the calendar maintained by the
---     setup, which extends it whenever the generated events go beyond it, so every sale finds its
---     day; it is the only inner join;
+--     setup, which extends it whenever the generated events go beyond it;
 --   sk_codes: dim_codes with the four codes of the sale, by the rules of dim_codes, which contains
 --     every combination; a FILE sale has neither an access nor a payment method: Not applicable;
---   sk_course: the version of the course valid at the sale (see below);
---   sk_user: dim_user.user_uuid.
--- Codes, course, and user use LEFT JOIN with -1 (Unknown) when there is no match: a sale must not
--- disappear from the fact because one of its dimensions could not be resolved.
--- The access is also a LEFT JOIN from the sales: only accesses that ended in a purchase are read,
+--   sk_course: the version of the course valid at the sale (see below); every course sold is in
+--     the catalog;
+--   sk_user: dim_user.user_uuid; every user of a sale is in tb_user, built from the same events.
+-- The access is not a dimension: it is a silver table read to compute access_location, with a
+-- LEFT JOIN from the sales: only accesses that ended in a purchase are read,
 -- and FILE sales and website sales without an access (dropped from tb_access by its IP rule)
 -- stay in the fact.
 -- The keys are resolved once, when the sale is processed, after the dimensions of the same update
--- finish loading. A dimension row that arrived in a later update would not change the sale,
--- which would keep -1; the row count checked after each load would show it.
+-- finish loading. A dimension row that arrived only in a later update would make the inner join
+-- discard the sale; comparing the row count of the fact with tb_sales after each load shows it.
 
 CREATE OR REFRESH STREAMING TABLE workspace.gold.fact_sales
 COMMENT 'Sales fact: one row per sale of silver.tb_sales, with the keys of date, codes, course, and user, and the measures discount_amount and amount_paid.'
@@ -54,15 +54,15 @@ course_versions AS (
 )
 SELECT
   d.sk_date,
-  coalesce(c.sk_codes, -1) AS sk_codes,
-  coalesce(k.sk_course, -1) AS sk_course,
-  coalesce(u.sk_user, -1) AS sk_user,
+  c.sk_codes,
+  k.sk_course,
+  u.sk_user,
   s.discount_amount,
   s.amount_paid
 FROM sales AS s
 JOIN workspace.gold.dim_date AS d
   ON d.full_date = CAST(s.sale_date AS DATE)
-LEFT JOIN workspace.gold.dim_codes AS c
+JOIN workspace.gold.dim_codes AS c
   ON c.user_source = s.user_source
  AND c.access_location = s.access_location
  AND c.payment_method = s.payment_method
@@ -78,11 +78,11 @@ LEFT JOIN workspace.gold.dim_codes AS c
 -- dates.
 -- After a deletion, the last closed version stays valid; a sale before the first version uses the
 -- first version.
-LEFT JOIN course_versions AS k
+JOIN course_versions AS k
   ON k.course_name = s.course_name
  AND (
        (k.valid_from <= s.sale_date AND (k.next_valid_from IS NULL OR s.sale_date < k.next_valid_from))
     OR (s.sale_date < k.first_valid_from AND k.valid_from = k.first_valid_from)
      )
-LEFT JOIN workspace.gold.dim_user AS u
+JOIN workspace.gold.dim_user AS u
   ON u.user_uuid = s.user_uuid;

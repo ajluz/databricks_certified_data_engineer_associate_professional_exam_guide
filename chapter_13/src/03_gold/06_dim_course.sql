@@ -8,8 +8,8 @@
 -- not remove any row, so the sales of a deleted course keep their version.
 -- No TRACK HISTORY: sk_course and load_date change with every event, and tracking only the
 -- attributes would overwrite the key of the current version.
--- Facts resolve sk_course through the version of the course valid at the date of the fact
--- ([__START_AT, start of the next version)); without a match, they use -1.
+-- Facts resolve sk_course by an inner join on the version of the course valid at the date of the
+-- fact ([__START_AT, start of the next version)).
 
 CREATE OR REFRESH STREAMING TABLE workspace.gold.dim_course
 COMMENT 'Course dimension with history (SCD Type 2): one row per version of each course, with a surrogate key per version, validity in __START_AT and __END_AT, and the members Unknown (-1) and Not applicable (-2).'

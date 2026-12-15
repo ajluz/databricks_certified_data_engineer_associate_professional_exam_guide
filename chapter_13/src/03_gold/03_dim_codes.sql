@@ -15,8 +15,8 @@
 -- Key: xxhash64 of the four codes with the sign bit cleared. It is deterministic, so it is never
 -- reassigned, even when the view is recomputed; it is not an identity column, which materialized
 -- views do not support. The members are -1 (Unknown) and -2 (Not applicable).
--- Facts resolve sk_codes by computing the same four codes and comparing all four; without a
--- match, they use -1.
+-- Facts resolve sk_codes by an inner join on the same four codes, computed by the same rules;
+-- every combination is here, so every sale finds its row.
 
 CREATE OR REFRESH MATERIALIZED VIEW workspace.gold.dim_codes
 COMMENT 'Junk dimension: one row per possible combination of source, access location, payment method, and discount percentage, with a stable surrogate key and the members -1 and -2.'

@@ -1,6 +1,6 @@
 -- Gold layer: user dimension (dim_user). Grain: one user. SCD Type 1.
--- Facts resolve sk_user by joining on user_uuid and use -1 when there is no match; -2 when the fact
--- has no user by nature.
+-- Facts resolve sk_user by an inner join on user_uuid. The members are reserved for facts whose
+-- user is unknown (-1) or does not exist by nature (-2).
 -- Unknown (-1) and Not applicable (-2) mean different things: Unknown is an attribute that applies
 -- but whose value is missing or unresolved; Not applicable is an attribute that does not exist
 -- for that kind of event.
