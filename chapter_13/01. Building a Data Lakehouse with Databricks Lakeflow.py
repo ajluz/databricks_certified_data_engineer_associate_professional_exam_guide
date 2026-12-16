@@ -23,10 +23,19 @@
 
 # COMMAND ----------
 
+# Generate the environment for the project
 create_environment()
+
+# COMMAND ----------
+
+# data to simulate a database CDC
 generate_database_data(type_of_data="initial setup")
-generate_api_data(number_rows=3876831, run_as_batch=True)
+
+# data to simulate a file upload data in batch
 generate_files_data(number_rows=100000)
+
+# data to simulate a api call on streaming
+generate_api_data(number_rows=3876831, run_as_batch=True)
 
 # COMMAND ----------
 
