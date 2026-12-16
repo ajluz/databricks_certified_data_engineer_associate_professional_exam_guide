@@ -21,8 +21,8 @@
 # COMMAND ----------
 
 generate_database_data(type_of_data="initial setup")
-generate_files_data(number_rows=100000)
 generate_api_data(number_rows=3876831, run_as_batch=True)
+generate_files_data(number_rows=100000)
 
 # COMMAND ----------
 
@@ -102,6 +102,11 @@ display(spark.sql("SELECT * FROM workspace.silver.tb_course"))
 
 # COMMAND ----------
 
+# New accesses after the price update: the API reads the new price from the Silver catalog. Run academy_pipeline afterwards.
+generate_api_data(number_rows=100000, run_as_batch=True)
+
+# COMMAND ----------
+
 # MAGIC %md
 # MAGIC ## Creating the Gold Layer
 
@@ -121,6 +126,16 @@ generate_database_data(type_of_data="delete row")
 display(spark.sql("SELECT * FROM workspace.bronze.course_data"))
 display(spark.sql("SELECT * FROM workspace.silver.tb_course"))
 display(spark.sql("SELECT * FROM workspace.gold.dim_course"))
+
+# COMMAND ----------
+
+# New accesses after the deletion: the deleted course is no longer sold. Run academy_pipeline afterwards.
+generate_api_data(number_rows=100000, run_as_batch=True)
+
+# COMMAND ----------
+
+# New accesses with the catalog as it is now: the four remaining courses at their current prices. Run academy_pipeline afterwards.
+generate_api_data(number_rows=100000, run_as_batch=True)
 
 # COMMAND ----------
 
