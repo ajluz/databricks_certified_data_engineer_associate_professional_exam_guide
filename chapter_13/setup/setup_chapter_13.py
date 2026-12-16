@@ -1162,4 +1162,4 @@ def cleanup_chapter_13():
 
 # COMMAND ----------
 
-create_environment()
+cleanup_chapter_13()

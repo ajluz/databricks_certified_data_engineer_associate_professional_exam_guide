@@ -2,6 +2,9 @@
 # /// script
 # [tool.databricks.environment]
 # environment_version = "6"
+# dependencies = [
+#   "dbldatagen",
+# ]
 # ///
 # MAGIC %md
 # MAGIC # Chapter 13 – Building a Data Lakehouse with Databricks Lakeflow
@@ -20,6 +23,7 @@
 
 # COMMAND ----------
 
+create_environment()
 generate_database_data(type_of_data="initial setup")
 generate_api_data(number_rows=3876831, run_as_batch=True)
 generate_files_data(number_rows=100000)
