@@ -170,8 +170,8 @@ generate_api_data(number_rows=100000, run_as_batch=True)
 
 # MAGIC %md
 # MAGIC ## Cleanup
-# MAGIC Only when you no longer need the case: delete academy_pipeline from the Jobs & Pipelines page first, then uncomment and run the cell below.
+# MAGIC Only when you no longer need the case: delete academy_pipeline from the Jobs & Pipelines page first, then run the cell below.
 
 # COMMAND ----------
 
-# cleanup_chapter_13()
+cleanup_chapter_13()
