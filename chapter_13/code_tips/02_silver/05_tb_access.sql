@@ -25,4 +25,5 @@ AS
     'API' AS source,
     current_timestamp() AS load_date
   FROM STREAM(workspace.silver.temp_tb_api_validation)
-  WHERE NOT is_invalid_record;
+  WHERE NOT is_invalid_record
+    AND (payload.user_info.name IS NULL OR payload.user_info.gender IN ('M', 'F'));  -- same rule as check_user_gender

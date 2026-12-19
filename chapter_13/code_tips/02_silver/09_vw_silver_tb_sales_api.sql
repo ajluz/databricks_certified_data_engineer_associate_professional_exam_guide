@@ -31,4 +31,5 @@ AS
     WHERE NOT is_invalid_record
       AND payload.payment_info IS NOT NULL
       AND (ip_address IS NULL OR ip_address != '999.999.999.999')  -- same rule as check_access_ip_address
+      AND (payload.user_info.name IS NULL OR payload.user_info.gender IN ('M', 'F'))  -- same rule as check_user_gender
   );

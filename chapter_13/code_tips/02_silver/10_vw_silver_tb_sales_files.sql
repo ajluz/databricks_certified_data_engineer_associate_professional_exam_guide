@@ -30,4 +30,5 @@ AS
       CAST(try_cast(replace(coalesce(discount, '0%'), '%', '') AS DECIMAL(5,2)) / 100 AS DECIMAL(5,2)) AS discount_fraction,
       CAST(list_price * discount_fraction AS DECIMAL(9,2))                                     AS discount_amount
     FROM STREAM(vw_bronze_file_data)
+    WHERE gender IN ('M', 'F')  -- same rule as check_user_gender
   );
