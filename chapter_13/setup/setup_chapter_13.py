@@ -258,17 +258,24 @@ def _course_price_sql(versions: list, ts_column: str, name_column: str) -> str:
 PRICE_TEXT_SQL = "concat('$ ', cast(course_value as string))"
 
 
+# The generators never ask dbutils for a path that may not exist: in a notebook, Databricks prints the failed lookup
+# as "INTERNAL: No such file or directory", even when the code expects it. A path exists when its name is in the
+# listing of its parent folder, and the landing volume itself is created by create_environment().
+
 def _path_exists(path: str) -> bool:
-    try:
-        dbutils.fs.ls(path)
-        return True
-    except Exception:  # dbutils raises an error when the path does not exist
-        return False
+    parent, name = path.rstrip("/").rsplit("/", 1)
+    return name in _list_names(parent)
 
 
 def _list_names(path: str) -> list:
     """The names of the entries of a folder, without the trailing '/' of subfolders ([] if it does not exist)."""
-    return [f.name.rstrip("/") for f in dbutils.fs.ls(path)] if _path_exists(path) else []
+    path, landing = path.rstrip("/"), LANDING_PATH.rstrip("/")
+    if path.startswith(landing + "/") and not _path_exists(path):
+        return []
+    try:
+        return [f.name.rstrip("/") for f in dbutils.fs.ls(path)]
+    except Exception:  # only reached for the landing volume itself, or a path outside it, that does not exist
+        return []
 
 
 def _read_state(file_name: str):
