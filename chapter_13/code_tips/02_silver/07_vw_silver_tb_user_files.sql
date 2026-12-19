@@ -1,8 +1,3 @@
--- Silver layer: view of the flow from the FILE source to tb_user.
--- Reads the corporate purchases of vw_bronze_file_data and delivers exactly the columns of
--- tb_user. user_uuid = company + employee.
--- user_gender: NULL when the gender is not M or F (check_user_gender counts these rows).
-
 CREATE TEMPORARY VIEW vw_silver_tb_user_files
 COMMENT 'Users from the corporate purchases, in the format of tb_user.'
 AS

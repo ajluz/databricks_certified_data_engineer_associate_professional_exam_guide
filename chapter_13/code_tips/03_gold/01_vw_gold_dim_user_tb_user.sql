@@ -1,9 +1,3 @@
--- Gold layer: view of the AUTO CDC flow from silver.tb_user to dim_user.
--- sk_user: xxhash64 of user_uuid with the sign bit cleared, a non-negative BIGINT that never
--- changes for the same user. Negative keys are reserved for the default members.
--- load_date: when gold wrote the row.
--- silver_load_date: the silver load time, used only to order the changes.
-
 CREATE TEMPORARY VIEW vw_gold_dim_user_tb_user
 COMMENT 'Users of silver.tb_user with the surrogate key computed, in the format of the AUTO CDC flow of dim_user.'
 AS

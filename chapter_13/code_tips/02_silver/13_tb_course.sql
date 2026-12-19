@@ -1,14 +1,3 @@
--- Silver layer: course catalog, the latest version of each course (SCD Type 1).
--- Reads the catalog changes in vw_bronze_tb_course through an AUTO CDC flow:
---   key: course_uuid, the identifier delivered by the source (no hash key);
---   order: change_timestamp, so that an old change arriving late does not overwrite a newer one;
---   deletion: change_type = 'delete' removes the course; the others keep their latest values.
--- The control columns change_type and processing_time drive the change and are left out of the
--- table by COLUMNS * EXCEPT. change_timestamp stays: it is the moment the current values of the
--- course took effect in the business, which the website (the API of the setup) reads to know the
--- catalog and its prices and since when they are valid.
--- The expectations only measure.
-
 CREATE OR REFRESH STREAMING TABLE workspace.silver.tb_course (
   CONSTRAINT check_course_uuid  EXPECT (course_uuid IS NOT NULL),
   CONSTRAINT check_course_name  EXPECT (course_name IS NOT NULL),

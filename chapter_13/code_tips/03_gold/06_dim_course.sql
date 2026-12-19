@@ -15,20 +15,20 @@ CREATE OR REFRESH STREAMING TABLE workspace.gold.dim_course
 COMMENT 'Course dimension with history (SCD Type 2): one row per version of each course, with a surrogate key per version, validity in __START_AT and __END_AT, and the members Unknown (-1) and Not applicable (-2).'
 TBLPROPERTIES ("quality" = "gold");
 
--- Versions of the courses, from the change feed.
-CREATE FLOW gold_dim_course_flow AS AUTO CDC INTO workspace.gold.dim_course
-FROM STREAM(vw_gold_dim_course_course_data)
+-- Default members, only once (ONCE): the flow reads the view once and stays idle, so the members
+-- are never sent again, not even when catalog changes arrive. Same clauses as the flow of the
+-- versions.
+CREATE FLOW gold_dim_course_members_flow AS AUTO CDC ONCE INTO workspace.gold.dim_course
+FROM STREAM(vw_gold_dim_course_members)
 KEYS (course_uuid)
 APPLY AS DELETE WHEN change_type = 'delete'
 SEQUENCE BY change_timestamp
 COLUMNS * EXCEPT (change_type, change_timestamp)
 STORED AS SCD TYPE 2;
 
--- Default members, only once (ONCE): the flow reads the view once and stays idle, so the members
--- are never sent again, not even when catalog changes arrive. Same clauses as the flow of the
--- versions.
-CREATE FLOW gold_dim_course_members_flow AS AUTO CDC ONCE INTO workspace.gold.dim_course
-FROM STREAM(vw_gold_dim_course_members)
+-- Versions of the courses, from the change feed.
+CREATE FLOW gold_dim_course_flow AS AUTO CDC INTO workspace.gold.dim_course
+FROM STREAM(vw_gold_dim_course_course_data)
 KEYS (course_uuid)
 APPLY AS DELETE WHEN change_type = 'delete'
 SEQUENCE BY change_timestamp
