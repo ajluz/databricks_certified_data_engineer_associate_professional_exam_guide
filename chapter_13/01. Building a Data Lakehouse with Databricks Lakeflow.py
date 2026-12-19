@@ -18,6 +18,7 @@
 
 # MAGIC %md
 # MAGIC ## Creating the Environment
+# MAGIC The setup drops the schemas of the case, so the chapter starts from scratch, and loads the data generators.
 
 # COMMAND ----------
 
@@ -48,16 +49,19 @@ generate_files_data(number_rows=100000)
 # COMMAND ----------
 
 # MAGIC %sql
+# MAGIC -- Changes of the course database (CDC), exactly as they arrived.
 # MAGIC SELECT * FROM workspace.bronze.course_data;
 
 # COMMAND ----------
 
 # MAGIC %sql
+# MAGIC -- Corporate purchases from the files of the partner companies.
 # MAGIC SELECT * FROM workspace.bronze.file_data;
 
 # COMMAND ----------
 
 # MAGIC %sql
+# MAGIC -- Website access events from the API; uncomment the conditions to see the invalid records.
 # MAGIC SELECT * FROM workspace.bronze.api_data
 # MAGIC WHERE 1=1 
 # MAGIC   -- AND (
@@ -74,16 +78,19 @@ generate_files_data(number_rows=100000)
 # COMMAND ----------
 
 # MAGIC %sql
+# MAGIC -- API events rejected by the validation, with the rules they broke.
 # MAGIC SELECT * FROM workspace.silver.tb_quarantine;
 
 # COMMAND ----------
 
 # MAGIC %sql
+# MAGIC -- Valid website accesses.
 # MAGIC SELECT * FROM workspace.silver.tb_access;
 
 # COMMAND ----------
 
 # MAGIC %sql
+# MAGIC -- Users per source: website (API) and partner companies (FILE).
 # MAGIC SELECT source, COUNT(*) AS qty_users
 # MAGIC FROM workspace.silver.tb_user
 # MAGIC GROUP BY source;
@@ -91,6 +98,7 @@ generate_files_data(number_rows=100000)
 # COMMAND ----------
 
 # MAGIC %sql
+# MAGIC -- Sales and amount paid per source.
 # MAGIC SELECT
 # MAGIC   source,
 # MAGIC   COUNT(*) AS qty_sales,
@@ -100,6 +108,7 @@ generate_files_data(number_rows=100000)
 
 # COMMAND ----------
 
+# The course catalog before the price update: change records (Bronze) and current catalog (Silver).
 display(spark.sql("SELECT * FROM workspace.bronze.course_data"))
 display(spark.sql("SELECT * FROM workspace.silver.tb_course"))
 
@@ -110,6 +119,7 @@ generate_database_data(type_of_data="update row")
 
 # COMMAND ----------
 
+# After academy_pipeline: the update record in Bronze and the new price in Silver.
 display(spark.sql("SELECT * FROM workspace.bronze.course_data"))
 display(spark.sql("SELECT * FROM workspace.silver.tb_course"))
 
@@ -125,6 +135,7 @@ generate_api_data(number_rows=100000, run_as_batch=True)
 
 # COMMAND ----------
 
+# The course history: change records, current catalog, and the versions in dim_course (SCD Type 2).
 display(spark.sql("SELECT * FROM workspace.bronze.course_data"))
 display(spark.sql("SELECT * FROM workspace.silver.tb_course"))
 display(spark.sql("SELECT * FROM workspace.gold.dim_course"))
@@ -136,6 +147,7 @@ generate_database_data(type_of_data="delete row")
 
 # COMMAND ----------
 
+# After academy_pipeline: the deleted course leaves Silver, and its version is closed in dim_course.
 display(spark.sql("SELECT * FROM workspace.bronze.course_data"))
 display(spark.sql("SELECT * FROM workspace.silver.tb_course"))
 display(spark.sql("SELECT * FROM workspace.gold.dim_course"))
@@ -153,6 +165,7 @@ generate_api_data(number_rows=100000, run_as_batch=True)
 # COMMAND ----------
 
 # MAGIC %sql
+# MAGIC -- Star schema: courses sold, amount paid, and discount in June 2024, on mobile, with a 5% discount.
 # MAGIC SELECT
 # MAGIC   COUNT(*) AS qty_courses_sold,
 # MAGIC   SUM(f.amount_paid) AS total_amount_paid,
@@ -168,6 +181,7 @@ generate_api_data(number_rows=100000, run_as_batch=True)
 # COMMAND ----------
 
 # MAGIC %sql
+# MAGIC -- One-big-table: accesses, users, sales, and conversion on desktop, on the weekends of June 2024.
 # MAGIC SELECT
 # MAGIC   SUM(qty_access) AS qty_access,
 # MAGIC   SUM(qty_user) AS qty_user,
@@ -187,4 +201,5 @@ generate_api_data(number_rows=100000, run_as_batch=True)
 
 # COMMAND ----------
 
+# Drops the schemas of the case, with their tables and the landing volume.
 cleanup_chapter_13()
