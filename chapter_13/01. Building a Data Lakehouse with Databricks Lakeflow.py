@@ -8,11 +8,6 @@
 # ///
 # MAGIC %md
 # MAGIC # Chapter 13 – Building a Data Lakehouse with Databricks Lakeflow
-# MAGIC
-# MAGIC The Data's Light Academy case designed in Chapter 2, built end to end with academy_pipeline.
-# MAGIC Create the pipeline as described in the chapter (root folder: chapter_13, source code: chapter_13/src).
-# MAGIC The folders of src (01_bronze, 02_silver, 03_gold) start empty: as the chapter builds each dataset, move its
-# MAGIC file from the same folder of chapter_13/code_tips to chapter_13/src.
 
 # COMMAND ----------
 
