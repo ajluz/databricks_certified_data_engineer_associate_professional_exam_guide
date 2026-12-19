@@ -1,3 +1,4 @@
+-- The course changes with their types, read by tb_course (SCD Type 1) and dim_course (SCD Type 2).
 CREATE TEMPORARY VIEW vw_bronze_tb_course
 COMMENT 'Course catalog changes from bronze, without source_file_name and _rescued_data, with the price in DECIMAL, the change timestamp in TIMESTAMP, source, and load_date.'
 AS

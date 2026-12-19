@@ -7,7 +7,9 @@ AS
         coalesce(employee_name, ''),
         coalesce(cast(sale_date AS STRING), ''),
         coalesce(course, '')))                                               AS sale_uuid,
+    -- A corporate sale has only a date: it is placed at midnight UTC.
     make_timestamp(year(sale_date), month(sale_date), day(sale_date), 0, 0, 0, 'UTC') AS sale_date,
+    -- A corporate purchase has no website access and no payment method.
     CAST(NULL AS BIGINT)                                                     AS access_id,
     md5(concat_ws('||', coalesce(company_name, ''), coalesce(employee_name, ''))) AS user_uuid,
     course                                                                   AS course_name,

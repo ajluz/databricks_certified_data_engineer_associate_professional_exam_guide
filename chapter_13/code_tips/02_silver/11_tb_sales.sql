@@ -8,6 +8,7 @@ CREATE OR REFRESH STREAMING TABLE workspace.silver.tb_sales (
 COMMENT 'Website sales (API) and corporate purchases of the partner companies (FILE).'
 TBLPROPERTIES ("quality" = "silver");
 
+-- One append flow per source writes into the same table, instead of a UNION.
 CREATE FLOW silver_tb_sales_api_flow AS
 INSERT INTO workspace.silver.tb_sales BY NAME
 SELECT * FROM STREAM(vw_silver_tb_sales_api);

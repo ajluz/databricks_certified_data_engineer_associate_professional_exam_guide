@@ -6,6 +6,7 @@ CREATE OR REFRESH STREAMING TABLE workspace.silver.tb_course (
 COMMENT 'Course catalog: one record per course, with the values of the latest change and change_timestamp, the moment they took effect; deleted courses do not appear.'
 TBLPROPERTIES ("quality" = "silver");
 
+-- SCD Type 1: keeps only the latest version of each course; a delete removes the course.
 CREATE FLOW silver_tb_course_flow AS AUTO CDC INTO workspace.silver.tb_course
 FROM STREAM(vw_bronze_tb_course)
 KEYS (course_uuid)

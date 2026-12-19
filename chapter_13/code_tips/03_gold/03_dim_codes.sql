@@ -2,6 +2,7 @@ CREATE OR REFRESH MATERIALIZED VIEW workspace.gold.dim_codes
 COMMENT 'Junk dimension: one row per possible combination of source, access location, payment method, and discount percentage, with a stable surrogate key and the members -1 and -2.'
 TBLPROPERTIES ("quality" = "gold")
 AS
+  -- Every combination of the distinct values of each code; a FILE sale has no access or payment method.
   WITH combinations AS (
     SELECT DISTINCT
       s.user_source,
@@ -40,6 +41,7 @@ AS
     discount_percentage,
     current_timestamp() AS load_date
   FROM combinations
+  -- Default members.
   UNION ALL
   SELECT CAST(-1 AS BIGINT), 'Unknown', 'Unknown', 'Unknown', 'Unknown', current_timestamp()
   UNION ALL

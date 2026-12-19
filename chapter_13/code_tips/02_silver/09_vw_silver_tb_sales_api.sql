@@ -15,6 +15,7 @@ AS
     discount_amount,
     'API'                                                                    AS source,
     current_timestamp()                                                      AS load_date
+  -- Inner query: the values used more than once (timestamp, user key, list price, discount).
   FROM (
     SELECT
       access_id,

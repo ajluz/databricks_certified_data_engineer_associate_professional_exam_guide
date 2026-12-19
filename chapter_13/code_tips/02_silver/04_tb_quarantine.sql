@@ -8,4 +8,5 @@ AS
     *,
     current_timestamp() AS quarantine_load_date
   FROM STREAM(workspace.silver.temp_tb_api_validation)
+  -- Only the rejected events; the valid ones go on to tb_access, tb_user, and tb_sales.
   WHERE is_invalid_record;

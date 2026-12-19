@@ -1,4 +1,5 @@
 CREATE OR REFRESH STREAMING TABLE workspace.silver.tb_access (
+  -- DROP ROW: the access is discarded, and the user and sale views drop the rest of the event.
   CONSTRAINT check_access_ip_address EXPECT (
     ip_address IS NULL 
       OR ip_address != '999.999.999.999'

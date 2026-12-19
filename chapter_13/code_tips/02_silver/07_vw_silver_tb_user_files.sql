@@ -2,6 +2,7 @@ CREATE TEMPORARY VIEW vw_silver_tb_user_files
 COMMENT 'Users from the corporate purchases, in the format of tb_user.'
 AS
 SELECT
+  -- A corporate user is identified by the company and the employee name.
   md5(concat_ws('||', coalesce(company_name, ''), coalesce(employee_name, ''))) AS user_uuid,
   employee_name                                AS user_name,
   employee_email                               AS user_email,

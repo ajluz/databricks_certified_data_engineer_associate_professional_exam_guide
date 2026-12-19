@@ -2,12 +2,14 @@ CREATE OR REFRESH MATERIALIZED VIEW workspace.gold.obt_access
 COMMENT 'One-big-table of website accesses by location, address, and day, with the calendar and the quantities of accesses, users, and sales.'
 TBLPROPERTIES ("quality" = "gold")
 AS
+  -- Sales counted per access before the join, so the accesses are not multiplied.
   WITH sales_per_access AS (
     SELECT access_id, count(*) AS qty_sales
     FROM workspace.silver.tb_sales
     WHERE source = 'API' AND access_id IS NOT NULL
     GROUP BY access_id
   ),
+  -- Accesses, users, and sales per location, IP address, and day.
   accesses AS (
     SELECT
       a.access_location,

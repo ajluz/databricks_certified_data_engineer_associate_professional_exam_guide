@@ -38,6 +38,7 @@ SELECT
   s.discount_amount,
   s.amount_paid
 FROM sales AS s
+-- Inner joins: every sale finds its row in each dimension.
 JOIN workspace.gold.dim_date AS d
   ON d.full_date = CAST(s.sale_date AS DATE)
 JOIN workspace.gold.dim_codes AS c
@@ -49,6 +50,7 @@ JOIN course_versions AS k
   ON k.course_name = s.course_name
  AND (
        (k.valid_from <= s.sale_date AND (k.next_valid_from IS NULL OR s.sale_date < k.next_valid_from))
+    -- A sale before the first version of the course uses that first version.
     OR (s.sale_date < k.first_valid_from AND k.valid_from = k.first_valid_from)
      )
 JOIN workspace.gold.dim_user AS u

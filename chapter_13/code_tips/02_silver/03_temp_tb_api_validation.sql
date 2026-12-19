@@ -1,4 +1,5 @@
 CREATE OR REFRESH PRIVATE STREAMING TABLE workspace.silver.temp_tb_api_validation (
+  -- Expectations without ON VIOLATION only count the violations: every event is kept.
   CONSTRAINT invalid_course EXPECT (
     payload.product_info.product_name IS NULL 
       OR payload.product_info.product_name != 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
@@ -18,6 +19,7 @@ TBLPROPERTIES ("quality" = "silver")
 AS
   SELECT
     *,
+    -- The same three conditions, recorded in each event as the list of rules it broke.
     filter(
       array(
         CASE WHEN NOT (

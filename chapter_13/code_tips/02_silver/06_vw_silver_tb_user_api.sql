@@ -6,6 +6,7 @@ SELECT
   payload.user_info.name                       AS user_name,
   payload.user_info.email                      AS user_email,
   try_cast(payload.user_info.age AS INT)       AS user_age,
+  -- An invalid gender becomes NULL, and check_user_gender in tb_user drops the user.
   CASE WHEN payload.user_info.gender IN ('M', 'F') THEN payload.user_info.gender END AS user_gender,
   payload.user_info.country                    AS user_country,
   payload.user_info.profession                 AS user_profession,
