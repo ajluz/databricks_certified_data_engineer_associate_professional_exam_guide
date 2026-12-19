@@ -39,7 +39,7 @@ generate_files_data(number_rows=100000)
 
 # MAGIC %md
 # MAGIC ## Creating the Bronze Layer
-# MAGIC Run academy_pipeline before the queries below.
+# MAGIC Run the Data's Light Academy Project pipeline before the queries below.
 
 # COMMAND ----------
 
@@ -109,18 +109,18 @@ display(spark.sql("SELECT * FROM workspace.silver.tb_course"))
 
 # COMMAND ----------
 
-# Delivers the price update of Building a Data Lakehouse with SQL and SDP (99.90 -> 79.90). Run academy_pipeline afterwards.
+# Delivers the price update of Building a Data Lakehouse with SQL and SDP (99.90 -> 79.90). Run the Data's Light Academy Project pipeline afterwards.
 generate_database_data(type_of_data="update row")
 
 # COMMAND ----------
 
-# After academy_pipeline: the update record in Bronze and the new price in Silver.
+# After running the Data's Light Academy Project pipeline: the update record in Bronze and the new price in Silver.
 display(spark.sql("SELECT * FROM workspace.bronze.course_data"))
 display(spark.sql("SELECT * FROM workspace.silver.tb_course"))
 
 # COMMAND ----------
 
-# New accesses after the price update: the API reads the new price from the Silver catalog. Run academy_pipeline afterwards.
+# New accesses after the price update: the API reads the new price from the Silver catalog. Run the Data's Light Academy Project pipeline afterwards.
 generate_api_data(number_rows=100000, run_as_batch=True)
 
 # COMMAND ----------
@@ -137,24 +137,24 @@ display(spark.sql("SELECT * FROM workspace.gold.dim_course"))
 
 # COMMAND ----------
 
-# Delivers the deletion of Book Club - Delta Lake the Definitive Guide. Run academy_pipeline afterwards.
+# Delivers the deletion of Book Club - Delta Lake the Definitive Guide. Run the Data's Light Academy Project pipeline afterwards.
 generate_database_data(type_of_data="delete row")
 
 # COMMAND ----------
 
-# After academy_pipeline: the deleted course leaves Silver, and its version is closed in dim_course.
+# After running the Data's Light Academy Project pipeline: the deleted course leaves Silver, and its version is closed in dim_course.
 display(spark.sql("SELECT * FROM workspace.bronze.course_data"))
 display(spark.sql("SELECT * FROM workspace.silver.tb_course"))
 display(spark.sql("SELECT * FROM workspace.gold.dim_course"))
 
 # COMMAND ----------
 
-# New accesses after the deletion: the deleted course is no longer sold. Run academy_pipeline afterwards.
+# New accesses after the deletion: the deleted course is no longer sold. Run the Data's Light Academy Project pipeline afterwards.
 generate_api_data(number_rows=100000, run_as_batch=True)
 
 # COMMAND ----------
 
-# New accesses with the catalog as it is now: the four remaining courses at their current prices. Run academy_pipeline afterwards.
+# New accesses with the catalog as it is now: the four remaining courses at their current prices. Run the Data's Light Academy Project pipeline afterwards.
 generate_api_data(number_rows=100000, run_as_batch=True)
 
 # COMMAND ----------
@@ -192,7 +192,7 @@ generate_api_data(number_rows=100000, run_as_batch=True)
 
 # MAGIC %md
 # MAGIC ## Cleanup
-# MAGIC Only when you no longer need the case: delete academy_pipeline from the Jobs & Pipelines page first, then run the cell below.
+# MAGIC Only when you no longer need the case: delete the Data's Light Academy Project pipeline from the Jobs & Pipelines page first, then run the cell below.
 
 # COMMAND ----------
 

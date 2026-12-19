@@ -30,11 +30,11 @@
 # MAGIC price valid at the moment of the sale, so a change never rewrites a transaction that was generated before it.
 # MAGIC
 # MAGIC **The API sells what the catalog shows.** Before each batch, `generate_api_data` reads the course catalog once.
-# MAGIC Before academy_pipeline has created `workspace.silver.tb_course`, it reads the change records the course database
-# MAGIC wrote to `landing/database`; from then on, it reads `workspace.silver.tb_course`, the course table academy_pipeline
+# MAGIC Before the Data's Light Academy Project pipeline has created `workspace.silver.tb_course`, it reads the change records the course database
+# MAGIC wrote to `landing/database`; from then on, it reads `workspace.silver.tb_course`, the course table the Data's Light Academy Project pipeline
 # MAGIC maintains with AUTO CDC. The prices of the new purchases always come from the catalog, never from `COURSES`, and
 # MAGIC the batch starts after the latest course change the catalog shows. Once Silver exists, a change that
-# MAGIC `generate_database_data` wrote but academy_pipeline has not processed yet stops the API with a message to run the
+# MAGIC `generate_database_data` wrote but the Data's Light Academy Project pipeline has not processed yet stops the API with a message to run the
 # MAGIC pipeline first, so the API never sells a course at a price that changed or a course that no longer exists. The
 # MAGIC corporate files keep reading the change records of the course database, because their sales are dated in the past
 # MAGIC and need the price history.
@@ -42,13 +42,13 @@
 # MAGIC **Execution sequence.** Running this setup ends with `cleanup_chapter_13()`: it drops the schemas of the case, so
 # MAGIC every run of the chapter starts from scratch.
 # MAGIC 1. `create_environment()`, `generate_database_data("initial setup")`, `generate_api_data(...)`, and
-# MAGIC    `generate_files_data(...)`, then run academy_pipeline.
+# MAGIC    `generate_files_data(...)`, then run the Data's Light Academy Project pipeline.
 # MAGIC 2. For each catalog change: `generate_database_data("update row")` or `generate_database_data("delete row")`, run
-# MAGIC    academy_pipeline, then generate new API data and run academy_pipeline again.
+# MAGIC    the Data's Light Academy Project pipeline, then generate new API data and run the Data's Light Academy Project pipeline again.
 # MAGIC
 # MAGIC **Five kinds of time.** The *business event time* is when a transaction happened (`access_date`, `sale_date`).
 # MAGIC The *course effective time* is when a catalog change took effect (`change_timestamp`). The *file arrival time*
-# MAGIC is when a file reaches the landing volume, the *pipeline processing time* is when academy_pipeline reads it
+# MAGIC is when a file reaches the landing volume, the *pipeline processing time* is when the Data's Light Academy Project pipeline reads it
 # MAGIC (`processing_time`, `load_date`), and the *system time* is the clock of the computer. The business rules use only
 # MAGIC the first two; the generator never derives a business timestamp from the system clock.
 # MAGIC
@@ -164,7 +164,7 @@ API_QUERY_NAME = "generate_api_data"
 API_STATE_FILE = "api_state.json"
 API_FILE_PATTERN = re.compile(r"^api_access_(\d{12})_(\d{12})_part\d+\.json$")
 
-# The Silver course catalog the API reads before each batch: maintained by academy_pipeline with AUTO CDC (SCD Type 1),
+# The Silver course catalog the API reads before each batch: maintained by the Data's Light Academy Project pipeline with AUTO CDC (SCD Type 1),
 # one row per existing course, with the values of its latest change and change_timestamp, the moment they took effect.
 COURSE_CATALOG_TABLE = "workspace.silver.tb_course"
 COURSE_CATALOG_COLUMNS = ["course_uuid", "course_name", "course_level", "course_value", "change_timestamp"]
@@ -421,9 +421,9 @@ def _load_api_state():
 #
 # The API is the website of the academy, and it sells what the catalog shows. Before each batch it reads the catalog
 # once, as one consistent snapshot, and it never keeps the prices between batches:
-# - before academy_pipeline has created workspace.silver.tb_course, from the change records the course database wrote
+# - before the Data's Light Academy Project pipeline has created workspace.silver.tb_course, from the change records the course database wrote
 #   to landing/database (the first batches of the history);
-# - from then on, from workspace.silver.tb_course. A course change is visible to the API only after academy_pipeline
+# - from then on, from workspace.silver.tb_course. A course change is visible to the API only after the Data's Light Academy Project pipeline
 #   has applied it to Silver, and a change Silver has not processed yet stops the API.
 
 CATALOG_INITIALIZATION_MESSAGE = (
@@ -435,13 +435,13 @@ def get_silver_course_catalog():
     """The course catalog as the Silver Layer holds it now: one row per existing course, with the values of its latest
     change and change_timestamp, the moment those values took effect. A deleted course is not in the table."""
     if not spark.catalog.tableExists(COURSE_CATALOG_TABLE):
-        raise RuntimeError(f"{COURSE_CATALOG_TABLE} does not exist yet: run academy_pipeline to create it.")
+        raise RuntimeError(f"{COURSE_CATALOG_TABLE} does not exist yet: run the Data's Light Academy Project pipeline to create it.")
     catalog = spark.table(COURSE_CATALOG_TABLE)
     missing = [column for column in COURSE_CATALOG_COLUMNS if column not in catalog.columns]
     if missing:
         raise RuntimeError(
             f"{COURSE_CATALOG_TABLE} has no column {', '.join(missing)}: it was created by an older version of "
-            f"academy_pipeline. Update the pipeline to the current source code and run a full refresh of tb_course.")
+            f"the Data's Light Academy Project pipeline. Update the pipeline to the current source code and run a full refresh of tb_course.")
     return catalog.select(*COURSE_CATALOG_COLUMNS)
 
 
@@ -508,7 +508,7 @@ def _pending_changes_message(pending: list) -> str:
     first = min(pending, key=lambda change: change.change_ms)
     return (f"The course database has {len(pending)} change(s) that {COURSE_CATALOG_TABLE} does not reflect yet, such "
             f"as the {first.change_type} of '{first.course_name}' effective at {_to_iso(_from_ms(first.change_ms))}. "
-            f"Run academy_pipeline before generating API data: the next accesses happen after these changes, and the "
+            f"Run the Data's Light Academy Project pipeline before generating API data: the next accesses happen after these changes, and the "
             f"API sells only what the Silver catalog shows.")
 
 # COMMAND ----------
@@ -732,7 +732,7 @@ def _write_api_batch(number_rows: int, stream_run: str = None) -> dict:
     The batch reads the catalog of the API first (_api_catalog_snapshot). It starts at the access_id after the last one
     generated and at the moment given by _first_access_date. A course change that Silver has not processed yet stops
     a batch call with an error; a micro-batch of the continuous stream is skipped instead (None), and the stream
-    resumes once academy_pipeline has processed the change."""
+    resumes once the Data's Light Academy Project pipeline has processed the change."""
     state = _load_api_state()
     catalog = _api_catalog_snapshot()
     if catalog["pending"]:
@@ -793,15 +793,15 @@ def generate_api_data(number_rows: int, run_as_batch: bool = True):
     """Simulates the streaming API of the sales page: writes the accesses as JSON files to landing/stream.
 
     Before each batch, the course catalog and its prices are read once: from the change records of the course
-    database until academy_pipeline creates the Silver course table (COURSE_CATALOG_TABLE), and from that table
+    database until the Data's Light Academy Project pipeline creates the Silver course table (COURSE_CATALOG_TABLE), and from that table
     afterwards. The batch starts after the latest course change of the catalog. Once Silver exists, a course change
-    that academy_pipeline has not processed yet stops the call: run the pipeline first.
+    that the Data's Light Academy Project pipeline has not processed yet stops the call: run the pipeline first.
 
     run_as_batch=True: writes exactly number_rows new accesses, prints a summary of what was written, and stops. This
     is the mode for the Free Edition.
     run_as_batch=False: starts a continuous stream that writes about number_rows accesses per second until
     stop_api_stream() is called. It needs compute that keeps a streaming query running (not the Free Edition). While
-    a course change waits for academy_pipeline, its micro-batches write nothing.
+    a course change waits for the Data's Light Academy Project pipeline, its micro-batches write nothing.
     Both modes share the same state, so their access IDs and dates never overlap."""
     if not isinstance(number_rows, int) or number_rows < 1:
         raise ValueError(f"number_rows must be a positive integer, got {number_rows!r}")
@@ -1000,7 +1000,7 @@ def generate_database_data(type_of_data: str = "initial setup", effective_timest
     An update or a delete takes effect one second after the latest event of the simulated history, so the
     transactions already generated keep their values and the next ones follow the change. effective_timestamp sets
     another moment instead, such as '2024-07-01 00:00:00' (UTC): it must come after the latest event of the history,
-    because the business only moves forward. Run academy_pipeline after each change: the API sells only what the
+    because the business only moves forward. Run the Data's Light Academy Project pipeline after each change: the API sells only what the
     Silver catalog shows. The course_uuid of a course never changes. To start the history from scratch, run
     cleanup_chapter_13() and create_environment()."""
     if type_of_data not in ("initial setup", "update row", "delete row"):
@@ -1055,7 +1055,7 @@ def generate_database_data(type_of_data: str = "initial setup", effective_timest
     _publish(staging_dir, DATABASE_PATH, name, "csv")
     dbutils.fs.rm(staging_dir, recurse=True)
     print(f"The {type_of_data} change records ({len(rows)}) were written to '{DATABASE_PATH}' "
-          f"({name}_part00000.csv), effective from {_to_iso(change_timestamp)}. Run academy_pipeline to apply them "
+          f"({name}_part00000.csv), effective from {_to_iso(change_timestamp)}. Run the Data's Light Academy Project pipeline to apply them "
           f"to the Silver catalog before generating API data.")
 
 # COMMAND ----------
@@ -1162,7 +1162,7 @@ def create_environment():
 def cleanup_chapter_13():
     """Drops the three schemas of the case, with their tables and the landing volume. The landing volume holds the
     generator state, so the next API batch starts again from access_id 1 and from SIMULATION_START_DATE.
-    Delete academy_pipeline from the Jobs & Pipelines page first: deleting the pipeline does not drop the tables it maintains, and DROP SCHEMA ... CASCADE removes them."""
+    Delete the Data's Light Academy Project pipeline from the Jobs & Pipelines page first: deleting the pipeline does not drop the tables it maintains, and DROP SCHEMA ... CASCADE removes them."""
     stop_api_stream()
     for schema in ["gold", "silver", "bronze"]:
         spark.sql(f"DROP SCHEMA IF EXISTS workspace.{schema} CASCADE")
