@@ -13,9 +13,9 @@
 --     the catalog;
 --   sk_user: dim_user.user_uuid; every user of a sale is in tb_user, built from the same events.
 -- The access is not a dimension: it is a silver table read to compute access_location, with a
--- LEFT JOIN from the sales: only accesses that ended in a purchase are read,
--- and FILE sales and website sales without an access (dropped from tb_access by its IP rule)
--- stay in the fact.
+-- LEFT JOIN from the sales: only accesses that ended in a purchase are read, and FILE sales, which
+-- have no access, stay in the fact. Every website sale has its access in tb_access: the silver layer
+-- drops an event with an invalid IP as a whole, access, user, and sale.
 -- The keys are resolved once, when the sale is processed, after the dimensions of the same update
 -- finish loading. A dimension row that arrived only in a later update would make the inner join
 -- discard the sale; comparing the row count of the fact with tb_sales after each load shows it.

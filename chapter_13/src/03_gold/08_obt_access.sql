@@ -6,8 +6,9 @@
 -- Left joins from the accesses: no access is lost when looking up sales or the calendar.
 -- The measures stay defined in their own datasets; this table only counts them.
 -- qty_user counts the accesses with an identified user.
--- qty_sold counts the website sales linked to the accesses; FILE sales and sales without an access
--- in tb_access are not included.
+-- qty_sold counts the website sales linked to the accesses; FILE sales are not included. Every
+-- website sale has its access in tb_access, so the total of qty_sold equals the API sales of
+-- fact_sales.
 
 CREATE OR REFRESH MATERIALIZED VIEW workspace.gold.obt_access
 COMMENT 'One-big-table of website accesses by location, address, and day, with the calendar and the quantities of accesses, users, and sales.'

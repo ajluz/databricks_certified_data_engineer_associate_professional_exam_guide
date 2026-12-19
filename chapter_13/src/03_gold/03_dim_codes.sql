@@ -10,7 +10,9 @@
 --   FILE source -> access_location and payment_method 'Not applicable': a corporate purchase does
 --     not go through the website, and the file does not send a payment method;
 --   API sale without a payment method -> 'Unknown' (it applies, but it is missing);
---   API sale whose access is not in tb_access -> access_location 'Unknown';
+--   API sale whose access is not in tb_access -> access_location 'Unknown'. The silver layer keeps
+--     every website sale with its access, so no sale uses it today; the combination stays so that
+--     the inner join of the fact never loses such a sale;
 --   empty discount -> 'Not applicable'.
 -- Key: xxhash64 of the four codes with the sign bit cleared. It is deterministic, so it is never
 -- reassigned, even when the view is recomputed; it is not an identity column, which materialized
@@ -26,7 +28,7 @@ WITH sources AS (
   SELECT DISTINCT source AS user_source
   FROM workspace.silver.tb_sales
 ),
--- Unknown: website sale without an access in tb_access.
+-- Unknown: website sale without an access in tb_access (none today; see the rules above).
 access_locations AS (
   SELECT DISTINCT access_location
   FROM workspace.silver.tb_access

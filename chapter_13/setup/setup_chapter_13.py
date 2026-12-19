@@ -39,7 +39,8 @@
 # MAGIC corporate files keep reading the change records of the course database, because their sales are dated in the past
 # MAGIC and need the price history.
 # MAGIC
-# MAGIC **Execution sequence.**
+# MAGIC **Execution sequence.** Running this setup ends with `cleanup_chapter_13()`: it drops the schemas of the case, so
+# MAGIC every run of the chapter starts from scratch.
 # MAGIC 1. `create_environment()`, `generate_database_data("initial setup")`, `generate_api_data(...)`, and
 # MAGIC    `generate_files_data(...)`, then run academy_pipeline.
 # MAGIC 2. For each catalog change: `generate_database_data("update row")` or `generate_database_data("delete row")`, run
@@ -54,7 +55,7 @@
 # MAGIC **Incremental API data.** Each access has an `access_id` that is unique across all executions, and each execution
 # MAGIC continues the history on the day after the last access generated before it. The progress is saved in
 # MAGIC `landing/_generator_state/`, a folder the pipeline never reads, so it survives notebook, interpreter, and cluster
-# MAGIC restarts. Only `cleanup_chapter_13()` resets it.
+# MAGIC restarts. Only `cleanup_chapter_13()`, which this setup runs at its end, resets it.
 # MAGIC
 # MAGIC **One generator at a time.** The generators assume that a single notebook writes to the landing volume at a time.
 # MAGIC Two notebooks calling `generate_api_data` at the same moment would read the same state and generate the same

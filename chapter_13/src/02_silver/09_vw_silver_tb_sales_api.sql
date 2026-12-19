@@ -2,6 +2,9 @@
 -- Reads only the valid events of temp_tb_api_validation that carry a payment
 -- (is_invalid_record = false and payload.payment_info filled in) and delivers exactly the
 -- 13 columns of tb_sales. A product interaction without payment_info is not a purchase.
+-- An event whose access tb_access drops (IP 999.999.999.999, check_access_ip_address) is left out
+-- with the same condition: the event leaves the silver layer as a whole, so no sale remains without
+-- its access, and fact_sales and obt_access count the same website sales.
 -- access_id is the source identifier of the access: one access has at most one purchase, so it
 -- also identifies the sale (sale_uuid) and finds the access in tb_access.
 -- user_uuid uses the same expression as tb_access and tb_user; course_name is the name of the
@@ -47,4 +50,5 @@ FROM (
   FROM STREAM(workspace.silver.temp_tb_api_validation)
   WHERE NOT is_invalid_record
     AND payload.payment_info IS NOT NULL
+    AND (ip_address IS NULL OR ip_address != '999.999.999.999')  -- same rule as check_access_ip_address
 );
